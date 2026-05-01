@@ -1,8 +1,32 @@
 import streamlit as st
 import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib.font_manager as fm
 import sympy as sp
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application
+
+def setup_chinese_font():
+    chinese_font_paths = [
+        '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+        '/usr/share/fonts/truetype/wqy/wqy-microhei.ttc',
+        '/usr/share/fonts/truetype/arphic/ukai.ttc',
+        '/usr/share/fonts/truetype/arphic/uming.ttc',
+    ]
+    
+    font_prop = None
+    for font_path in chinese_font_paths:
+        try:
+            font_prop = fm.FontProperties(fname=font_path)
+            plt.rcParams['font.family'] = font_prop.get_name()
+            plt.rcParams['font.sans-serif'] = [font_prop.get_name()]
+            break
+        except:
+            continue
+    
+    plt.rcParams['axes.unicode_minus'] = False
+    return font_prop
+
+font_prop = setup_chinese_font()
 
 st.set_page_config(page_title="多项式曲线绘制器", layout="wide")
 
@@ -61,10 +85,14 @@ if st.button("绘制曲线"):
                 ax.grid(True, alpha=0.3)
                 ax.axhline(y=0, color='k', linewidth=0.5)
                 ax.axvline(x=0, color='k', linewidth=0.5)
-                ax.set_xlabel('x', fontsize=12)
-                ax.set_ylabel('y', fontsize=12)
-                ax.set_title(f'y = {expr_input} 的图像', fontsize=14)
-                ax.legend()
+                ax.set_xlabel('x', fontsize=12, fontproperties=font_prop if font_prop else None)
+                ax.set_ylabel('y', fontsize=12, fontproperties=font_prop if font_prop else None)
+                ax.set_title(f'y = {expr_input} 的图像', fontsize=14, fontproperties=font_prop if font_prop else None)
+                
+                if font_prop:
+                    legend = ax.legend(prop=font_prop)
+                else:
+                    ax.legend()
                 
                 st.pyplot(fig)
                 
